@@ -13,7 +13,7 @@ class InvalidFigureException : ArgumentException
     public InvalidFigureException(string message) : base(message) { }
 }
 
-// Абстрактный класс "Фигура" – вершина иерархии
+// Абстрактный класс "Фигура" 
 abstract class Figure : IShape
 {
     public string Name { get; protected set; }
@@ -24,6 +24,7 @@ abstract class Figure : IShape
         Console.WriteLine($"Создана фигура: {Name}");
     }
 
+    // Деструктор базового класса
     ~Figure()
     {
         Console.WriteLine($"Уничтожена фигура: {Name}");
@@ -41,12 +42,22 @@ abstract class Figure : IShape
 abstract class Quadrilateral : Figure
 {
     public Quadrilateral(string name) : base(name) { }
+
+    ~Quadrilateral()
+    {
+        Console.WriteLine($"Уничтожен четырёхугольник: {Name}");
+    }
 }
 
 // Абстрактный класс "Треугольник" – наследует Figure
 abstract class Triangle : Figure
 {
     public Triangle(string name) : base(name) { }
+
+    ~Triangle()
+    {
+        Console.WriteLine($"Уничтожен треугольник: {Name}");
+    }
 }
 
 // Класс "Квадрат" – наследник Quadrilateral
@@ -68,6 +79,11 @@ class Square : Quadrilateral
     public Square(double side) : base("Квадрат")
     {
         Side = side;
+    }
+
+    ~Square()
+    {
+        Console.WriteLine($"Уничтожен квадрат: {Name}");
     }
 
     public override double Area() => side * side;
@@ -112,6 +128,11 @@ class IsoscelesTriangle : Triangle
         Leg = leg;
         if (2 * leg <= baseSide)
             throw new InvalidFigureException("Невозможный треугольник: сумма двух боковых сторон не больше основания.");
+    }
+
+    ~IsoscelesTriangle()
+    {
+        Console.WriteLine($"Уничтожен равнобедренный треугольник: {Name}");
     }
 
     public override double Area()
@@ -160,6 +181,11 @@ class RightTriangle : Triangle
         LegB = legB;
     }
 
+    ~RightTriangle()
+    {
+        Console.WriteLine($"Уничтожен прямоугольный треугольник: {Name}");
+    }
+
     public override double Area() => 0.5 * legA * legB;
 
     public override void PrintInfo()
@@ -189,6 +215,11 @@ class EquilateralTriangle : Triangle
         Side = side;
     }
 
+    ~EquilateralTriangle()
+    {
+        Console.WriteLine($"Уничтожен равносторонний треугольник: {Name}");
+    }
+
     public override double Area() => (Math.Sqrt(3) / 4) * side * side;
 
     public override void PrintInfo()
@@ -197,12 +228,12 @@ class EquilateralTriangle : Triangle
     }
 }
 
-// Главный класс с методом Main
+// Главный класс 
 class Program
 {
     static void Main()
     {
-        Console.WriteLine(" Геометрические фигуры \n");
+        Console.WriteLine("Геометрические фигуры \n");
         Figure[] figures = new Figure[4];
 
         try
@@ -292,7 +323,7 @@ class Program
             }
 
             // Полиморфный вывод всех фигур
-            Console.WriteLine("\n Полиморфный вывод ");
+            Console.WriteLine("\nПолиморфный вывод ");
             foreach (Figure fig in figures)
             {
                 fig.PrintInfo();
