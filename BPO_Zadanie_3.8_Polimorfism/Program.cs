@@ -24,7 +24,6 @@ abstract class Figure : IShape
         Console.WriteLine($"Создана фигура: {Name}");
     }
 
-    // Деструктор базового класса
     ~Figure()
     {
         Console.WriteLine($"Уничтожена фигура: {Name}");
@@ -68,15 +67,18 @@ class Square : Quadrilateral
     public double Side
     {
         get => side;
-        set
-        {
-            if (value <= 0)
-                throw new InvalidFigureException("Сторона квадрата должна быть положительной.");
-            side = value;
-        }
+        private set => side = value;
     }
 
-    public Square(double side) : base("Квадрат")
+    // Валидатор, вызываемый ДО базового конструктора
+    private static string Validate(double side)
+    {
+        if (side <= 0)
+            throw new InvalidFigureException("Сторона квадрата должна быть положительной.");
+        return "Квадрат";
+    }
+
+    public Square(double side) : base(Validate(side))
     {
         Side = side;
     }
@@ -103,31 +105,31 @@ class IsoscelesTriangle : Triangle
     public double BaseSide
     {
         get => baseSide;
-        set
-        {
-            if (value <= 0)
-                throw new InvalidFigureException("Основание должно быть положительным.");
-            baseSide = value;
-        }
+        private set => baseSide = value;
     }
 
     public double Leg
     {
         get => leg;
-        set
-        {
-            if (value <= 0)
-                throw new InvalidFigureException("Боковая сторона должна быть положительной.");
-            leg = value;
-        }
+        private set => leg = value;
     }
 
-    public IsoscelesTriangle(double baseSide, double leg) : base("Равнобедренный треугольник")
+    // Валидатор, вызываемый ДО базового конструктора
+    private static string Validate(double baseSide, double leg)
+    {
+        if (baseSide <= 0)
+            throw new InvalidFigureException("Основание должно быть положительным.");
+        if (leg <= 0)
+            throw new InvalidFigureException("Боковая сторона должна быть положительной.");
+        if (2 * leg <= baseSide)
+            throw new InvalidFigureException("Невозможный треугольник: сумма двух боковых сторон не больше основания.");
+        return "Равнобедренный треугольник";
+    }
+
+    public IsoscelesTriangle(double baseSide, double leg) : base(Validate(baseSide, leg))
     {
         BaseSide = baseSide;
         Leg = leg;
-        if (2 * leg <= baseSide)
-            throw new InvalidFigureException("Невозможный треугольник: сумма двух боковых сторон не больше основания.");
     }
 
     ~IsoscelesTriangle()
@@ -156,26 +158,26 @@ class RightTriangle : Triangle
     public double LegA
     {
         get => legA;
-        set
-        {
-            if (value <= 0)
-                throw new InvalidFigureException("Катет должен быть положительным.");
-            legA = value;
-        }
+        private set => legA = value;
     }
 
     public double LegB
     {
         get => legB;
-        set
-        {
-            if (value <= 0)
-                throw new InvalidFigureException("Катет должен быть положительным.");
-            legB = value;
-        }
+        private set => legB = value;
     }
 
-    public RightTriangle(double legA, double legB) : base("Прямоугольный треугольник")
+    // Валидатор, вызываемый ДО базового конструктора
+    private static string Validate(double legA, double legB)
+    {
+        if (legA <= 0)
+            throw new InvalidFigureException("Катет A должен быть положительным.");
+        if (legB <= 0)
+            throw new InvalidFigureException("Катет B должен быть положительным.");
+        return "Прямоугольный треугольник";
+    }
+
+    public RightTriangle(double legA, double legB) : base(Validate(legA, legB))
     {
         LegA = legA;
         LegB = legB;
@@ -202,15 +204,18 @@ class EquilateralTriangle : Triangle
     public double Side
     {
         get => side;
-        set
-        {
-            if (value <= 0)
-                throw new InvalidFigureException("Сторона должна быть положительной.");
-            side = value;
-        }
+        private set => side = value;
     }
 
-    public EquilateralTriangle(double side) : base("Равносторонний треугольник")
+    // Валидатор, вызываемый ДО базового конструктора
+    private static string Validate(double side)
+    {
+        if (side <= 0)
+            throw new InvalidFigureException("Сторона должна быть положительной.");
+        return "Равносторонний треугольник";
+    }
+
+    public EquilateralTriangle(double side) : base(Validate(side))
     {
         Side = side;
     }
@@ -231,103 +236,66 @@ class EquilateralTriangle : Triangle
 // Главный класс 
 class Program
 {
+    // Метод для безопасного чтения одного числа double
+    static double ReadDouble(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            if (double.TryParse(Console.ReadLine(), out double result))
+                return result;
+            Console.WriteLine("Ошибка: введите корректное число.");
+        }
+    }
+
+    // Метод для ввода параметров и создания фигуры с автоматическим повтором при ошибке
+    static T CreateFigure<T>(Func<T> factory)
+    {
+        while (true)
+        {
+            try
+            {
+                return factory();
+            }
+            catch (InvalidFigureException ex)
+            {
+                Console.WriteLine($"Ошибка: {ex.Message}");
+            }
+        }
+    }
+
     static void Main()
     {
-        Console.WriteLine("Геометрические фигуры \n");
+        Console.WriteLine("Геометрические фигуры\n");
         Figure[] figures = new Figure[4];
 
         try
         {
-            // 1. Квадрат
-            while (true)
-            {
-                try
-                {
-                    Console.Write("Введите сторону квадрата: ");
-                    double sqSide = Convert.ToDouble(Console.ReadLine());
-                    figures[0] = new Square(sqSide);
-                    break;
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine("Ошибка: введите число.");
-                }
-                catch (InvalidFigureException ex)
-                {
-                    Console.WriteLine($"Ошибка: {ex.Message}");
-                }
-            }
+            figures[0] = CreateFigure(() => {
+                double side = ReadDouble("Введите сторону квадрата: ");
+                return new Square(side);
+            });
 
-            // 2. Равнобедренный треугольник
-            while (true)
-            {
-                try
-                {
-                    Console.Write("Введите основание равнобедренного треугольника: ");
-                    double isoBase = Convert.ToDouble(Console.ReadLine());
-                    Console.Write("Введите боковую сторону равнобедренного треугольника: ");
-                    double isoLeg = Convert.ToDouble(Console.ReadLine());
-                    figures[1] = new IsoscelesTriangle(isoBase, isoLeg);
-                    break;
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine("Ошибка: введите числа.");
-                }
-                catch (InvalidFigureException ex)
-                {
-                    Console.WriteLine($"Ошибка: {ex.Message}");
-                }
-            }
+            figures[1] = CreateFigure(() => {
+                double baseSide = ReadDouble("Введите основание равнобедренного треугольника: ");
+                double leg = ReadDouble("Введите боковую сторону равнобедренного треугольника: ");
+                return new IsoscelesTriangle(baseSide, leg);
+            });
 
-            // 3. Прямоугольный треугольник
-            while (true)
-            {
-                try
-                {
-                    Console.Write("Введите первый катет прямоугольного треугольника: ");
-                    double rtLegA = Convert.ToDouble(Console.ReadLine());
-                    Console.Write("Введите второй катет прямоугольного треугольника: ");
-                    double rtLegB = Convert.ToDouble(Console.ReadLine());
-                    figures[2] = new RightTriangle(rtLegA, rtLegB);
-                    break;
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine("Ошибка: введите числа.");
-                }
-                catch (InvalidFigureException ex)
-                {
-                    Console.WriteLine($"Ошибка: {ex.Message}");
-                }
-            }
+            figures[2] = CreateFigure(() => {
+                double legA = ReadDouble("Введите первый катет прямоугольного треугольника: ");
+                double legB = ReadDouble("Введите второй катет прямоугольного треугольника: ");
+                return new RightTriangle(legA, legB);
+            });
 
-            // 4. Равносторонний треугольник
-            while (true)
-            {
-                try
-                {
-                    Console.Write("Введите сторону равностороннего треугольника: ");
-                    double eqSide = Convert.ToDouble(Console.ReadLine());
-                    figures[3] = new EquilateralTriangle(eqSide);
-                    break;
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine("Ошибка: введите число.");
-                }
-                catch (InvalidFigureException ex)
-                {
-                    Console.WriteLine($"Ошибка: {ex.Message}");
-                }
-            }
+            figures[3] = CreateFigure(() => {
+                double side = ReadDouble("Введите сторону равностороннего треугольника: ");
+                return new EquilateralTriangle(side);
+            });
 
-            // Полиморфный вывод всех фигур
-            Console.WriteLine("\nПолиморфный вывод ");
+            Console.WriteLine("\nПолиморфный вывод");
             foreach (Figure fig in figures)
-            {
                 fig.PrintInfo();
-            }
         }
         catch (Exception ex)
         {
